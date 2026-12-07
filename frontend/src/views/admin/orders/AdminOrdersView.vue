@@ -209,6 +209,7 @@ const paymentTypeFilterOptions = computed(() => [
   { value: 'airwallex', label: t('payment.methods.airwallex') },
   { value: 'waffo_pancake', label: t('payment.methods.waffo_pancake') }, // tappo: Waffo Pancake
   { value: 'creem', label: t('payment.methods.creem') }, // tappo: Creem
+  { value: 'waffo', label: t('payment.methods.waffo') }, // tappo: Waffo
 ])
 
 const orderTypeFilterOptions = computed(() => [

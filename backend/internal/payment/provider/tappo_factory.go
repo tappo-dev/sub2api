@@ -18,6 +18,12 @@ func tappoCreateProvider(providerKey, instanceID string, config map[string]strin
 			return nil, true, err
 		}
 		return p, true, nil
+	case payment.TypeWaffo:
+		p, err := NewWaffo(instanceID, config)
+		if err != nil {
+			return nil, true, err
+		}
+		return p, true, nil
 	default:
 		return nil, false, nil
 	}

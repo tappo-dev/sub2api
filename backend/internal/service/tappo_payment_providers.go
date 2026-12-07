@@ -35,6 +35,12 @@ var tappoPaymentProviders = map[string]tappoProviderSpec{
 		identityConfigKey:   "productId",
 		identityMetadataKey: "product_id",
 	},
+	payment.TypeWaffo: {
+		sensitive:           []string{"apikey", "privatekey"},
+		protected:           []string{"apikey", "privatekey", "waffopublickey", "merchantid", "currency", "environment", "apibase"},
+		identityConfigKey:   "merchantId",
+		identityMetadataKey: "merchant_id",
+	},
 }
 
 func init() {

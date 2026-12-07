@@ -116,6 +116,7 @@ func (h *PaymentWebhookHandler) handleNotify(c *gin.Context, providerKey string)
 	}
 
 	resolvedProviderKey := verifiedProvider.ProviderKey()
+	tappoRememberVerifiedProvider(c, verifiedProvider) // tappo: 签名应答（Waffo）
 
 	// nil notification means irrelevant event (e.g. Stripe non-payment event); return success.
 	if notification == nil {
@@ -220,6 +221,9 @@ const (
 // 微信支付需要 JSON {"code":"SUCCESS","message":"成功"}；
 // Stripe 和空中云汇接受空 200，其它服务商接受纯文本 "success"。
 func writeSuccessResponse(c *gin.Context, providerKey string) {
+	if tappoWriteSignedSuccessResponse(c) { // tappo: 签名应答（Waffo）
+		return
+	}
 	switch providerKey {
 	case payment.TypeWxpay:
 		c.JSON(http.StatusOK, wxpaySuccessResponse{Code: wxpaySuccessCode, Message: wxpaySuccessMessage})

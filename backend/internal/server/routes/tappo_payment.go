@@ -11,4 +11,5 @@ import (
 func registerTappoPaymentWebhooks(webhook *gin.RouterGroup, webhookHandler *handler.PaymentWebhookHandler) {
 	webhook.POST("/waffo-pancake", webhookHandler.WaffoPancakeWebhook)
 	webhook.POST("/creem", webhookHandler.CreemWebhook)
+	webhook.POST("/waffo", webhookHandler.WaffoWebhook)
 }

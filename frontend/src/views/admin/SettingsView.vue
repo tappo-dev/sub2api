@@ -12536,6 +12536,7 @@ const allPaymentTypes = computed(() => [
   { value: "airwallex", label: t("payment.methods.airwallex") },
   { value: "waffo_pancake", label: t("payment.methods.waffo_pancake") }, // tappo: Waffo Pancake
   { value: "creem", label: t("payment.methods.creem") }, // tappo: Creem
+  { value: "waffo", label: t("payment.methods.waffo") }, // tappo: Waffo
 ]);
 
 function isPaymentTypeEnabled(type: string): boolean {
@@ -12595,6 +12596,7 @@ const providerKeyOptions = computed(() => [
   { value: "airwallex", label: t("admin.settings.payment.providerAirwallex") },
   { value: "waffo_pancake", label: t("tappo.waffoPancake.providerName") }, // tappo: Waffo Pancake
   { value: "creem", label: t("tappo.creem.providerName") }, // tappo: Creem
+  { value: "waffo", label: t("tappo.waffo.providerName") }, // tappo: Waffo
 ]);
 
 const enabledProviderKeyOptions = computed(() => {

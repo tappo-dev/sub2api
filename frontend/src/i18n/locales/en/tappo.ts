@@ -42,5 +42,21 @@ export default {
       'Creem is a Merchant of Record hosted checkout: users pay on the Creem page and Creem calculates and remits taxes.',
     guideNote:
       'Create a one-time product in the Creem dashboard first, then fill in the fields above. Refunds cannot be issued from this system yet; refund in the Creem dashboard and mark the order manually.'
+  },
+  waffo: {
+    providerName: 'Waffo',
+    merchantIdHint: 'Merchant ID from the Waffo merchant dashboard.',
+    apiKeyHint: 'API key from the Waffo merchant dashboard. Sandbox and production keys differ.',
+    privateKeyHint:
+      'Merchant RSA private key used to sign requests and webhook replies (PKCS#8 or PKCS#1, PEM or Base64). Upload the matching public key to the Waffo merchant dashboard.',
+    publicKeyHint:
+      'Waffo platform public key (from the Waffo merchant dashboard, PEM or Base64), used to verify Waffo responses and webhooks. Sandbox and production keys differ.',
+    environmentHint: 'prod is live (api.waffo.com); test is the sandbox (api-sandbox.waffo.com) and needs the sandbox API key and public key.',
+    payMethodTypeHint:
+      'Optional. Restricts the checkout to specific methods, e.g. CREDITCARD,DEBITCARD or APPLEPAY. Leave empty to let the Waffo checkout show every available method.',
+    guideSummary:
+      'Waffo is an acquiring gateway: users pay on the Waffo checkout page. The notify URL is sent with every order, so nothing has to be configured in the Waffo dashboard.',
+    guideNote:
+      'Refunds can be issued from this system once refunds are allowed for the instance. The notify URL below must be a site address Waffo can reach.'
   }
 }

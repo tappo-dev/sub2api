@@ -44,13 +44,14 @@ export const PROVIDER_SUPPORTED_TYPES: Record<string, string[]> = {
   airwallex: ['airwallex'],
   waffo_pancake: ['waffo_pancake'], // tappo: Waffo Pancake
   creem: ['creem'], // tappo: Creem
+  waffo: ['waffo'], // tappo: Waffo
 }
 
 /** Available payment modes for EasyPay providers. */
 export const EASYPAY_PAYMENT_MODES = ['qrcode', 'popup'] as const
 
 /** Fixed display order for user-facing payment methods */
-export const METHOD_ORDER = ['alipay', 'alipay_direct', 'wxpay', 'wxpay_direct', 'stripe', 'airwallex', 'waffo_pancake', 'creem'] as const // tappo: 含 Waffo Pancake、Creem
+export const METHOD_ORDER = ['alipay', 'alipay_direct', 'wxpay', 'wxpay_direct', 'stripe', 'airwallex', 'waffo_pancake', 'creem', 'waffo'] as const // tappo: 含 Waffo Pancake、Creem、Waffo
 
 export function isBuiltInAlipayMethod(type: string): boolean {
   return type === 'alipay' || type === 'alipay_direct'
@@ -114,6 +115,7 @@ export const WEBHOOK_PATHS: Record<string, string> = {
   airwallex: '/api/v1/payment/webhook/airwallex',
   waffo_pancake: '/api/v1/payment/webhook/waffo-pancake', // tappo: Waffo Pancake
   creem: '/api/v1/payment/webhook/creem', // tappo: Creem
+  waffo: '/api/v1/payment/webhook/waffo', // tappo: Waffo
 }
 
 export const RETURN_PATH = '/payment/result'
@@ -125,6 +127,7 @@ export const PROVIDER_CALLBACK_PATHS: Record<string, CallbackPaths> = {
   wxpay: { notifyUrl: WEBHOOK_PATHS.wxpay },
   // stripe: 不需要回调 URL 配置，Webhook 单独配置。
   // airwallex: 不需要回调 URL 配置，Webhook 在空中云汇后台配置。
+  waffo: { notifyUrl: WEBHOOK_PATHS.waffo }, // tappo: Waffo 每笔订单携带回调地址
 }
 
 /** Per-provider config fields (excludes notifyUrl/returnUrl which are handled separately). */
@@ -192,6 +195,19 @@ export const PROVIDER_CONFIG_FIELDS: Record<string, ConfigFieldDef[]> = {
       key: 'environment', label: 'Environment', sensitive: false, defaultValue: 'prod', hintKey: 'tappo.creem.environmentHint',
       options: [{ value: 'prod', label: 'prod' }, { value: 'test', label: 'test' }],
     },
+  ],
+  // tappo: Waffo（字段名与后端 provider/tappo_waffo.go、service/tappo_payment_providers.go 一致）
+  waffo: [
+    { key: 'merchantId', label: 'Merchant ID', sensitive: false, hintKey: 'tappo.waffo.merchantIdHint' },
+    { key: 'apiKey', label: 'API Key', sensitive: true, hintKey: 'tappo.waffo.apiKeyHint' },
+    { key: 'privateKey', label: '', sensitive: true, hintKey: 'tappo.waffo.privateKeyHint' },
+    { key: 'waffoPublicKey', label: 'Waffo Public Key', sensitive: false, hintKey: 'tappo.waffo.publicKeyHint' },
+    { key: 'currency', label: '', sensitive: false, defaultValue: 'USD', hintKey: 'admin.settings.payment.field_paymentCurrencyHint', options: PAYMENT_CURRENCY_OPTIONS },
+    {
+      key: 'environment', label: 'Environment', sensitive: false, defaultValue: 'prod', hintKey: 'tappo.waffo.environmentHint',
+      options: [{ value: 'prod', label: 'prod' }, { value: 'test', label: 'test' }],
+    },
+    { key: 'payMethodType', label: 'Pay Method Type', sensitive: false, optional: true, clearable: true, hintKey: 'tappo.waffo.payMethodTypeHint' },
   ],
 }
 

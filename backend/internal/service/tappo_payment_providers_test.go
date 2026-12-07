@@ -83,3 +83,28 @@ func TestTappoCreemRegistrationAndSnapshot(t *testing.T) {
 	require.ErrorContains(t, validateProviderSnapshotMetadata(order, payment.TypeCreem, map[string]string{"product_id": "prod_b", "currency": "EUR"}), "product_id mismatch")
 	require.ErrorContains(t, validateProviderSnapshotMetadata(order, payment.TypeCreem, map[string]string{"product_id": "prod_a", "currency": "USD"}), "currency mismatch")
 }
+
+func TestTappoWaffoRegistrationAndSnapshot(t *testing.T) {
+	require.True(t, validProviderKeys[payment.TypeWaffo])
+	require.True(t, isSensitiveProviderConfigField(payment.TypeWaffo, "apiKey"))
+	require.True(t, isSensitiveProviderConfigField(payment.TypeWaffo, "privateKey"))
+	require.False(t, isSensitiveProviderConfigField(payment.TypeWaffo, "waffoPublicKey"))
+	current := map[string]string{"apiKey": "k", "privateKey": "p", "waffoPublicKey": "w", "merchantId": "M1"}
+	for _, field := range []string{"apiKey", "privateKey", "waffoPublicKey", "merchantId", "currency", "environment", "apiBase"} {
+		next := map[string]string{}
+		for k, v := range current {
+			next[k] = v
+		}
+		next[field] = "changed"
+		require.True(t, hasPendingOrderProtectedConfigChange(payment.TypeWaffo, current, next), field)
+	}
+	require.Equal(t, "USD", paymentProviderConfigCurrency(payment.TypeWaffo, map[string]string{}))
+
+	sel := &payment.InstanceSelection{InstanceID: "4", ProviderKey: payment.TypeWaffo, Config: map[string]string{"merchantId": "M1", "privateKey": "secret"}}
+	snapshot := buildPaymentOrderProviderSnapshot(sel, CreateOrderRequest{})
+	require.Equal(t, "M1", snapshot["merchant_id"])
+	require.Equal(t, "USD", snapshot["currency"])
+	order := &dbent.PaymentOrder{ProviderSnapshot: snapshot}
+	require.NoError(t, validateProviderSnapshotMetadata(order, payment.TypeWaffo, map[string]string{"merchant_id": "M1", "currency": "USD"}))
+	require.ErrorContains(t, validateProviderSnapshotMetadata(order, payment.TypeWaffo, map[string]string{"merchant_id": "M2", "currency": "USD"}), "merchant_id mismatch")
+}

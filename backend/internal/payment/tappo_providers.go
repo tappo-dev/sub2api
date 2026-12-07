@@ -7,6 +7,7 @@ import "strings"
 const (
 	TypeWaffoPancake PaymentType = "waffo_pancake"
 	TypeCreem        PaymentType = "creem"
+	TypeWaffo        PaymentType = "waffo"
 )
 
 // tappoProviderDefaultCurrency 是二开服务商在实例未配置币种时使用的默认币种。服务层计算订单金额
@@ -14,6 +15,7 @@ const (
 var tappoProviderDefaultCurrency = map[string]string{
 	TypeWaffoPancake: "USD",
 	TypeCreem:        "USD",
+	TypeWaffo:        "USD",
 }
 
 // TappoProviderCurrency 返回二开服务商实例的币种（未配置时为该服务商的默认币种）。
@@ -40,4 +42,15 @@ func WaffoPancakeCurrency(cfg map[string]string) (string, error) {
 func CreemCurrency(cfg map[string]string) (string, error) {
 	currency, _, err := TappoProviderCurrency(TypeCreem, cfg)
 	return currency, err
+}
+
+// WaffoCurrency 返回 Waffo 实例的币种。
+func WaffoCurrency(cfg map[string]string) (string, error) {
+	currency, _, err := TappoProviderCurrency(TypeWaffo, cfg)
+	return currency, err
+}
+
+// TappoWebhookResponder 由要求对 webhook 成功应答签名的服务商实现（如 Waffo）。
+type TappoWebhookResponder interface {
+	TappoWebhookSuccessResponse() (body string, headers map[string]string, err error)
 }

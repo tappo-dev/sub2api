@@ -337,6 +337,7 @@ export default {
       airwallex: 'Airwallex',
       waffo_pancake: 'Waffo Pancake', // tappo: Waffo Pancake
       creem: 'Creem', // tappo: Creem
+      waffo: 'Waffo', // tappo: Waffo
       card: '银行卡',
       link: 'Link',
       alipay_direct: '支付宝（直连）',

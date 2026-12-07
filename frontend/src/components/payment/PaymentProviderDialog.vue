@@ -540,7 +540,14 @@ const paymentGuide = computed<PaymentGuide | null>(() => {
     }
   }
 
-  // tappo: Waffo Pancake、Creem
+  // tappo: Waffo Pancake、Creem、Waffo
+  if (form.provider_key === 'waffo') {
+    return {
+      summary: t('tappo.waffo.guideSummary'),
+      note: t('tappo.waffo.guideNote'),
+      items: [],
+    }
+  }
   if (form.provider_key === 'waffo_pancake') {
     return {
       summary: t('tappo.waffoPancake.guideSummary'),

@@ -79,6 +79,7 @@ const PROVIDER_KEY_LABELS: Record<string, string> = {
   airwallex: 'admin.settings.payment.providerAirwallex',
   waffo_pancake: 'tappo.waffoPancake.providerName', // tappo: Waffo Pancake
   creem: 'tappo.creem.providerName', // tappo: Creem
+  waffo: 'tappo.waffo.providerName', // tappo: Waffo
 }
 
 const props = defineProps<{

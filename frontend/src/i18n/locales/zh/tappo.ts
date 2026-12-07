@@ -34,5 +34,16 @@ export default {
     guideSummary: 'Creem 是 Merchant of Record 托管收银台：用户跳转到 Creem 页面付款，税费由 Creem 计算和代缴。',
     guideNote:
       '先在 Creem 后台创建一个一次性付款（one-time）商品，再填写上方各项。暂不支持在本系统发起退款，如需退款请在 Creem 后台处理后在订单中手动标记。'
+  },
+  waffo: {
+    providerName: 'Waffo',
+    merchantIdHint: 'Waffo 商户后台的商户号（Merchant ID）。',
+    apiKeyHint: 'Waffo 商户后台的 API Key。沙箱与正式环境的 Key 不同。',
+    privateKeyHint: '商户 RSA 私钥，用于签名请求与回调应答（PKCS#8 或 PKCS#1，PEM 或 Base64 均可）；对应公钥需上传到 Waffo 商户后台。',
+    publicKeyHint: 'Waffo 平台公钥（在 Waffo 商户后台获取，PEM 或 Base64），用于验证 Waffo 的应答与回调签名。沙箱与正式环境的公钥不同。',
+    environmentHint: 'prod 为正式环境（api.waffo.com）；test 为沙箱环境（api-sandbox.waffo.com），需配合沙箱的 API Key 与公钥。',
+    payMethodTypeHint: '可选，限定收银台的支付方式，例如 CREDITCARD,DEBITCARD 或 APPLEPAY；留空由 Waffo 收银台展示全部可用方式。',
+    guideSummary: 'Waffo 是收单网关：用户跳转到 Waffo 收银台付款，回调地址随每笔订单发送，无需在 Waffo 后台单独配置。',
+    guideNote: '支持在本系统发起退款（开启「允许退款」后可用）。下方回调地址需填写 Waffo 能访问到的站点地址。'
   }
 }
