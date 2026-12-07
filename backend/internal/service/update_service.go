@@ -30,7 +30,8 @@ var (
 const (
 	updateCacheKey = "update_check_cache"
 	updateCacheTTL = 1200 // 20 minutes
-	githubRepo     = "Wei-Shaw/sub2api"
+	// tappo: 在线更新指向本 fork，避免一键更新把二开版本换回上游
+	githubRepo = "tappo-dev/sub2api"
 
 	// Security: allowed download domains for updates
 	allowedDownloadHost = "github.com"

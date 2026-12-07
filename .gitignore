@@ -166,3 +166,6 @@ issues/
 .vite/
 # 本地闭源插件开发目录及构建产物不进入 Sub2API 仓库
 /plugins/
+
+# tappo: 私有资料目录（需求、TODO、同步上游手册、验证脚本），只保存在本地，不提交
+/tappo/
