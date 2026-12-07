@@ -418,6 +418,7 @@ const defaultBaseUrl = typeof window !== 'undefined' ? window.location.origin : 
 const providerWebhookHintMap: Record<string, string> = {
   stripe: 'admin.settings.payment.stripeWebhookHint',
   airwallex: 'admin.settings.payment.airwallexWebhookHint',
+  waffo_pancake: 'tappo.waffoPancake.webhookHint', // tappo: Waffo Pancake
 }
 
 const providerWebhookUrl = computed(() => {
@@ -534,6 +535,15 @@ const paymentGuide = computed<PaymentGuide | null>(() => {
     return {
       summary: t('admin.settings.payment.airwallexGuideSummary'),
       note: t('admin.settings.payment.airwallexGuideNote'),
+      items: [],
+    }
+  }
+
+  // tappo: Waffo Pancake
+  if (form.provider_key === 'waffo_pancake') {
+    return {
+      summary: t('tappo.waffoPancake.guideSummary'),
+      note: t('tappo.waffoPancake.guideNote'),
       items: [],
     }
   }

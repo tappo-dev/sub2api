@@ -207,6 +207,7 @@ const paymentTypeFilterOptions = computed(() => [
   { value: 'wxpay', label: t('payment.methods.wxpay') },
   { value: 'stripe', label: t('payment.methods.stripe') },
   { value: 'airwallex', label: t('payment.methods.airwallex') },
+  { value: 'waffo_pancake', label: t('payment.methods.waffo_pancake') }, // tappo: Waffo Pancake
 ])
 
 const orderTypeFilterOptions = computed(() => [

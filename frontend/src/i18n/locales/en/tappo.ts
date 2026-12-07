@@ -9,5 +9,22 @@ export default {
     planLimit: '5-Hour Limit',
     resetQuotaConfirm:
       "Reset the 5-hour, daily, weekly, and monthly usage quota for '{user}'? Usage will be zeroed; the 5-hour window restarts on the next request and the other windows restart from today."
+  },
+  waffoPancake: {
+    providerName: 'Waffo Pancake',
+    merchantIdHint: 'Merchant ID from the Waffo Pancake dashboard, e.g. MER_xxx.',
+    privateKeyHint:
+      'RSA private key (PEM) downloaded when creating the API key in Waffo Pancake; it signs API requests. Register the matching public key in the Pancake dashboard.',
+    storeIdHint: 'Store ID that receives payments, e.g. STO_xxx. Only webhooks from this store are processed.',
+    productIdHint:
+      'Published one-time product ID used for checkout, e.g. PROD_xxx. Each order overrides the product price with the order amount; balance top-ups and subscription plans share this product.',
+    environmentHint:
+      'prod is live; test uses test cards and never charges real money. Only webhook events from the selected environment are processed, verified with the Waffo public key of that environment.',
+    webhookHint:
+      'Add the following webhook URL to this store in the Waffo Pancake dashboard (for the environment selected above) and subscribe to at least order.completed.',
+    guideSummary:
+      'Waffo Pancake is a Merchant of Record hosted checkout: users pay on the Pancake page and Pancake calculates and remits taxes.',
+    guideNote:
+      'Create and publish a store and a one-time product in Pancake first, then fill in the fields above. Refunds cannot be issued from this system yet; refund in the Pancake dashboard and mark the order manually.'
   }
 }

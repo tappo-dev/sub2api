@@ -311,6 +311,7 @@ export default {
       wxpay: 'WeChat Pay',
       stripe: 'Stripe',
       airwallex: 'Airwallex',
+      waffo_pancake: 'Waffo Pancake', // tappo: Waffo Pancake
       card: 'Card',
       link: 'Link',
       alipay_direct: 'Alipay (Direct)',

@@ -220,6 +220,8 @@ func validateProviderSnapshotMetadata(order *dbent.PaymentOrder, providerKey str
 		if actual := strings.TrimSpace(metadata["status"]); actual != "" && !strings.EqualFold(actual, "SUCCEEDED") {
 			return fmt.Errorf("airwallex status mismatch: expected SUCCEEDED, got %s", actual)
 		}
+	case payment.TypeWaffoPancake: // tappo: Waffo Pancake
+		return tappoValidateWaffoPancakeSnapshot(snapshot, metadata)
 	}
 
 	return nil

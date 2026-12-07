@@ -42,13 +42,14 @@ export const PROVIDER_SUPPORTED_TYPES: Record<string, string[]> = {
   wxpay: ['wxpay'],
   stripe: ['card', 'alipay', 'wxpay', 'link'],
   airwallex: ['airwallex'],
+  waffo_pancake: ['waffo_pancake'], // tappo: Waffo Pancake
 }
 
 /** Available payment modes for EasyPay providers. */
 export const EASYPAY_PAYMENT_MODES = ['qrcode', 'popup'] as const
 
 /** Fixed display order for user-facing payment methods */
-export const METHOD_ORDER = ['alipay', 'alipay_direct', 'wxpay', 'wxpay_direct', 'stripe', 'airwallex'] as const
+export const METHOD_ORDER = ['alipay', 'alipay_direct', 'wxpay', 'wxpay_direct', 'stripe', 'airwallex', 'waffo_pancake'] as const // tappo: 含 Waffo Pancake
 
 export function isBuiltInAlipayMethod(type: string): boolean {
   return type === 'alipay' || type === 'alipay_direct'
@@ -110,6 +111,7 @@ export const WEBHOOK_PATHS: Record<string, string> = {
   wxpay: '/api/v1/payment/webhook/wxpay',
   stripe: '/api/v1/payment/webhook/stripe',
   airwallex: '/api/v1/payment/webhook/airwallex',
+  waffo_pancake: '/api/v1/payment/webhook/waffo-pancake', // tappo: Waffo Pancake
 }
 
 export const RETURN_PATH = '/payment/result'
@@ -165,6 +167,18 @@ export const PROVIDER_CONFIG_FIELDS: Record<string, ConfigFieldDef[]> = {
     { key: 'countryCode', label: '', sensitive: false, defaultValue: 'CN' },
     { key: 'currency', label: '', sensitive: false, defaultValue: 'CNY', hintKey: 'admin.settings.payment.field_paymentCurrencyHint', options: PAYMENT_CURRENCY_OPTIONS },
     { key: 'accountId', label: '', sensitive: false, optional: true, clearable: true, hintKey: 'admin.settings.payment.field_accountIdHint' },
+  ],
+  // tappo: Waffo Pancake（字段名与后端 provider/tappo_waffo_pancake.go、service/tappo_payment_waffo_pancake.go 一致）
+  waffo_pancake: [
+    { key: 'merchantId', label: 'Merchant ID', sensitive: false, hintKey: 'tappo.waffoPancake.merchantIdHint' },
+    { key: 'privateKey', label: '', sensitive: true, hintKey: 'tappo.waffoPancake.privateKeyHint' },
+    { key: 'storeId', label: 'Store ID', sensitive: false, hintKey: 'tappo.waffoPancake.storeIdHint' },
+    { key: 'productId', label: 'Product ID', sensitive: false, hintKey: 'tappo.waffoPancake.productIdHint' },
+    { key: 'currency', label: '', sensitive: false, defaultValue: 'USD', hintKey: 'admin.settings.payment.field_paymentCurrencyHint', options: PAYMENT_CURRENCY_OPTIONS },
+    {
+      key: 'environment', label: 'Environment', sensitive: false, defaultValue: 'prod', hintKey: 'tappo.waffoPancake.environmentHint',
+      options: [{ value: 'prod', label: 'prod' }, { value: 'test', label: 'test' }],
+    },
   ],
 }
 

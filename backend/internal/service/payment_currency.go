@@ -9,6 +9,10 @@ import (
 
 func paymentProviderConfigCurrency(providerKey string, cfg map[string]string) string {
 	switch strings.TrimSpace(providerKey) {
+	case payment.TypeWaffoPancake: // tappo: Waffo Pancake 按实例币种，未配置时为 USD
+		if currency, err := payment.WaffoPancakeCurrency(cfg); err == nil {
+			return currency
+		}
 	case payment.TypeStripe, payment.TypeAirwallex:
 		currency, err := payment.NormalizePaymentCurrency(cfg["currency"])
 		if err == nil {
