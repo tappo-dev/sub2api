@@ -86,7 +86,7 @@ func RegisterPaymentRoutes(
 		webhook.POST("/wxpay", webhookHandler.WxpayNotify)
 		webhook.POST("/stripe", webhookHandler.StripeWebhook)
 		webhook.POST("/airwallex", webhookHandler.AirwallexWebhook)
-		webhook.POST("/waffo-pancake", webhookHandler.WaffoPancakeWebhook) // tappo: Waffo Pancake
+		registerTappoPaymentWebhooks(webhook, webhookHandler) // tappo: 二开支付服务商
 	}
 
 	// --- Admin payment endpoints (admin auth) ---

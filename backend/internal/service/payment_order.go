@@ -316,9 +316,7 @@ func buildPaymentOrderProviderSnapshot(sel *payment.InstanceSelection, req Creat
 		}
 		snapshot["currency"] = paymentProviderConfigCurrency(providerKey, sel.Config)
 	}
-	if providerKey == payment.TypeWaffoPancake { // tappo: Waffo Pancake
-		tappoWaffoPancakeOrderSnapshot(snapshot, sel)
-	}
+	tappoProviderOrderSnapshot(snapshot, sel) // tappo: 二开支付服务商
 
 	if len(snapshot) == 1 {
 		return nil

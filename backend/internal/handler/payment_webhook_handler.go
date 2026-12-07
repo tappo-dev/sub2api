@@ -172,8 +172,10 @@ func extractOutTradeNo(rawBody, providerKey string) string {
 		if err := json.Unmarshal([]byte(rawBody), &payload); err == nil {
 			return strings.TrimSpace(payload.Data.Object.MerchantOrderID)
 		}
-	case payment.TypeWaffoPancake: // tappo: Waffo Pancake
-		return tappoWaffoPancakeOutTradeNo(rawBody)
+	default:
+		if outTradeNo, ok := tappoExtractOutTradeNo(rawBody, providerKey); ok { // tappo: 二开支付服务商
+			return outTradeNo
+		}
 	}
 	// For other providers (Stripe, Alipay direct, WxPay direct), the registry
 	// typically has only one instance, so no instance lookup is needed.

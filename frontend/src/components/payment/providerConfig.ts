@@ -43,13 +43,14 @@ export const PROVIDER_SUPPORTED_TYPES: Record<string, string[]> = {
   stripe: ['card', 'alipay', 'wxpay', 'link'],
   airwallex: ['airwallex'],
   waffo_pancake: ['waffo_pancake'], // tappo: Waffo Pancake
+  creem: ['creem'], // tappo: Creem
 }
 
 /** Available payment modes for EasyPay providers. */
 export const EASYPAY_PAYMENT_MODES = ['qrcode', 'popup'] as const
 
 /** Fixed display order for user-facing payment methods */
-export const METHOD_ORDER = ['alipay', 'alipay_direct', 'wxpay', 'wxpay_direct', 'stripe', 'airwallex', 'waffo_pancake'] as const // tappo: 含 Waffo Pancake
+export const METHOD_ORDER = ['alipay', 'alipay_direct', 'wxpay', 'wxpay_direct', 'stripe', 'airwallex', 'waffo_pancake', 'creem'] as const // tappo: 含 Waffo Pancake、Creem
 
 export function isBuiltInAlipayMethod(type: string): boolean {
   return type === 'alipay' || type === 'alipay_direct'
@@ -112,6 +113,7 @@ export const WEBHOOK_PATHS: Record<string, string> = {
   stripe: '/api/v1/payment/webhook/stripe',
   airwallex: '/api/v1/payment/webhook/airwallex',
   waffo_pancake: '/api/v1/payment/webhook/waffo-pancake', // tappo: Waffo Pancake
+  creem: '/api/v1/payment/webhook/creem', // tappo: Creem
 }
 
 export const RETURN_PATH = '/payment/result'
@@ -177,6 +179,17 @@ export const PROVIDER_CONFIG_FIELDS: Record<string, ConfigFieldDef[]> = {
     { key: 'currency', label: '', sensitive: false, defaultValue: 'USD', hintKey: 'admin.settings.payment.field_paymentCurrencyHint', options: PAYMENT_CURRENCY_OPTIONS },
     {
       key: 'environment', label: 'Environment', sensitive: false, defaultValue: 'prod', hintKey: 'tappo.waffoPancake.environmentHint',
+      options: [{ value: 'prod', label: 'prod' }, { value: 'test', label: 'test' }],
+    },
+  ],
+  // tappo: Creem（字段名与后端 provider/tappo_creem.go、service/tappo_payment_providers.go 一致）
+  creem: [
+    { key: 'apiKey', label: 'API Key', sensitive: true, hintKey: 'tappo.creem.apiKeyHint' },
+    { key: 'webhookSecret', label: 'Webhook Secret', sensitive: true, hintKey: 'tappo.creem.webhookSecretHint' },
+    { key: 'productId', label: 'Product ID', sensitive: false, hintKey: 'tappo.creem.productIdHint' },
+    { key: 'currency', label: '', sensitive: false, defaultValue: 'USD', hintKey: 'tappo.creem.currencyHint', options: PAYMENT_CURRENCY_OPTIONS },
+    {
+      key: 'environment', label: 'Environment', sensitive: false, defaultValue: 'prod', hintKey: 'tappo.creem.environmentHint',
       options: [{ value: 'prod', label: 'prod' }, { value: 'test', label: 'test' }],
     },
   ],

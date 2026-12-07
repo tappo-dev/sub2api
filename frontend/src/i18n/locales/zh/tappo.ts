@@ -19,5 +19,20 @@ export default {
     webhookHint: '请在 Waffo Pancake 后台为该店铺添加以下 Webhook 地址（与上面选择的环境对应），事件至少包含 order.completed。',
     guideSummary: 'Waffo Pancake 是 Merchant of Record 托管收银台：用户跳转到 Pancake 页面付款，税费由 Pancake 计算和代缴。',
     guideNote: '先在 Pancake 后台创建店铺与一次性商品并发布，再填写上方各项。暂不支持在本系统发起退款，如需退款请在 Pancake 后台处理后在订单中手动标记。'
+  },
+  creem: {
+    providerName: 'Creem',
+    apiKeyHint: 'Creem 后台 Developers → API Keys 中的密钥。测试环境与正式环境的密钥不同。',
+    webhookSecretHint: 'Creem 后台 Developers → Webhooks 中该 Webhook 的签名密钥，用于校验 creem-signature。',
+    productIdHint:
+      '用于收款的一次性商品 ID，形如 prod_xxx。每笔订单按实际金额（custom_price）覆盖商品价格，余额充值与订阅套餐共用这一个商品。',
+    currencyHint: '必须与 Creem 商品的币种一致。Creem 单笔金额最低 1.00。',
+    environmentHint:
+      'prod 调用 api.creem.io；test 调用 test-api.creem.io（测试卡付款，不产生真实扣款），需配合测试环境的 API Key 与 Webhook 密钥。',
+    webhookHint:
+      '请在 Creem 后台 Developers → Webhooks 添加以下地址，并把生成的签名密钥填到上方 Webhook Secret；事件至少包含 checkout.completed。',
+    guideSummary: 'Creem 是 Merchant of Record 托管收银台：用户跳转到 Creem 页面付款，税费由 Creem 计算和代缴。',
+    guideNote:
+      '先在 Creem 后台创建一个一次性付款（one-time）商品，再填写上方各项。暂不支持在本系统发起退款，如需退款请在 Creem 后台处理后在订单中手动标记。'
   }
 }

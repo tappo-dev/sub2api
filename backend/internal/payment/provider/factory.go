@@ -19,9 +19,10 @@ func CreateProvider(providerKey string, instanceID string, config map[string]str
 		return NewStripe(instanceID, config)
 	case payment.TypeAirwallex:
 		return NewAirwallex(instanceID, config)
-	case payment.TypeWaffoPancake: // tappo: Waffo Pancake
-		return NewWaffoPancake(instanceID, config)
 	default:
+		if prov, ok, err := tappoCreateProvider(providerKey, instanceID, config); ok { // tappo: 二开支付服务商
+			return prov, err
+		}
 		return nil, fmt.Errorf("unknown provider key: %s", providerKey)
 	}
 }

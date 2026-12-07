@@ -53,3 +53,33 @@ func TestTappoWaffoPancakeOrderSnapshotAndValidation(t *testing.T) {
 	require.ErrorContains(t, validateProviderSnapshotMetadata(order, payment.TypeWaffoPancake, map[string]string{"store_id": "STO_a", "currency": "EUR"}), "currency mismatch")
 	require.ErrorContains(t, validateProviderSnapshotMetadata(order, payment.TypeWaffoPancake, map[string]string{"currency": "USD"}), "store_id missing")
 }
+
+func TestTappoCreemRegistrationAndSnapshot(t *testing.T) {
+	require.True(t, validProviderKeys[payment.TypeCreem])
+	require.True(t, isSensitiveProviderConfigField(payment.TypeCreem, "apiKey"))
+	require.True(t, isSensitiveProviderConfigField(payment.TypeCreem, "webhookSecret"))
+	require.False(t, isSensitiveProviderConfigField(payment.TypeCreem, "productId"))
+	current := map[string]string{"apiKey": "k", "webhookSecret": "s", "productId": "prod_a"}
+	for _, field := range []string{"apiKey", "webhookSecret", "productId", "currency", "environment", "apiBase"} {
+		next := map[string]string{}
+		for k, v := range current {
+			next[k] = v
+		}
+		next[field] = "changed"
+		require.True(t, hasPendingOrderProtectedConfigChange(payment.TypeCreem, current, next), field)
+	}
+
+	require.Equal(t, "USD", paymentProviderConfigCurrency(payment.TypeCreem, map[string]string{}))
+	require.Equal(t, "EUR", paymentProviderConfigCurrency(payment.TypeCreem, map[string]string{"currency": "eur"}))
+
+	sel := &payment.InstanceSelection{InstanceID: "3", ProviderKey: payment.TypeCreem, Config: map[string]string{"apiKey": "k", "webhookSecret": "s", "productId": "prod_a", "currency": "EUR"}}
+	snapshot := buildPaymentOrderProviderSnapshot(sel, CreateOrderRequest{})
+	require.Equal(t, "prod_a", snapshot["merchant_id"])
+	require.Equal(t, "EUR", snapshot["currency"])
+	require.NotContains(t, snapshot, "api_key")
+
+	order := &dbent.PaymentOrder{ProviderSnapshot: snapshot}
+	require.NoError(t, validateProviderSnapshotMetadata(order, payment.TypeCreem, map[string]string{"product_id": "prod_a", "currency": "eur"}))
+	require.ErrorContains(t, validateProviderSnapshotMetadata(order, payment.TypeCreem, map[string]string{"product_id": "prod_b", "currency": "EUR"}), "product_id mismatch")
+	require.ErrorContains(t, validateProviderSnapshotMetadata(order, payment.TypeCreem, map[string]string{"product_id": "prod_a", "currency": "USD"}), "currency mismatch")
+}

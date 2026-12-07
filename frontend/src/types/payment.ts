@@ -19,7 +19,7 @@ export type OrderStatus =
   | 'REFUNDED'
   | 'REFUND_FAILED'
 
-export type PaymentType = 'alipay' | 'wxpay' | 'alipay_direct' | 'wxpay_direct' | 'stripe' | 'easypay' | 'airwallex' | 'waffo_pancake' // tappo: 含 Waffo Pancake
+export type PaymentType = 'alipay' | 'wxpay' | 'alipay_direct' | 'wxpay_direct' | 'stripe' | 'easypay' | 'airwallex' | 'waffo_pancake' | 'creem' // tappo: 含 Waffo Pancake、Creem
 
 export type OrderType = 'balance' | 'subscription'
 

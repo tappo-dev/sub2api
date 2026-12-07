@@ -419,6 +419,7 @@ const providerWebhookHintMap: Record<string, string> = {
   stripe: 'admin.settings.payment.stripeWebhookHint',
   airwallex: 'admin.settings.payment.airwallexWebhookHint',
   waffo_pancake: 'tappo.waffoPancake.webhookHint', // tappo: Waffo Pancake
+  creem: 'tappo.creem.webhookHint', // tappo: Creem
 }
 
 const providerWebhookUrl = computed(() => {
@@ -539,11 +540,18 @@ const paymentGuide = computed<PaymentGuide | null>(() => {
     }
   }
 
-  // tappo: Waffo Pancake
+  // tappo: Waffo Pancake、Creem
   if (form.provider_key === 'waffo_pancake') {
     return {
       summary: t('tappo.waffoPancake.guideSummary'),
       note: t('tappo.waffoPancake.guideNote'),
+      items: [],
+    }
+  }
+  if (form.provider_key === 'creem') {
+    return {
+      summary: t('tappo.creem.guideSummary'),
+      note: t('tappo.creem.guideNote'),
       items: [],
     }
   }

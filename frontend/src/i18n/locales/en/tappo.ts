@@ -26,5 +26,21 @@ export default {
       'Waffo Pancake is a Merchant of Record hosted checkout: users pay on the Pancake page and Pancake calculates and remits taxes.',
     guideNote:
       'Create and publish a store and a one-time product in Pancake first, then fill in the fields above. Refunds cannot be issued from this system yet; refund in the Pancake dashboard and mark the order manually.'
+  },
+  creem: {
+    providerName: 'Creem',
+    apiKeyHint: 'API key from Developers → API Keys in the Creem dashboard. Test and live keys differ.',
+    webhookSecretHint: 'Signing secret of the webhook under Developers → Webhooks in Creem, used to verify creem-signature.',
+    productIdHint:
+      'One-time product ID used for checkout, e.g. prod_xxx. Each order overrides the price with the order amount (custom_price); balance top-ups and subscription plans share this product.',
+    currencyHint: 'Must match the currency of the Creem product. Creem charges at least 1.00 per order.',
+    environmentHint:
+      'prod calls api.creem.io; test calls test-api.creem.io (test cards, no real charges) and needs the test API key and webhook secret.',
+    webhookHint:
+      'Add the following URL under Developers → Webhooks in Creem, put the generated signing secret into Webhook Secret above, and subscribe to at least checkout.completed.',
+    guideSummary:
+      'Creem is a Merchant of Record hosted checkout: users pay on the Creem page and Creem calculates and remits taxes.',
+    guideNote:
+      'Create a one-time product in the Creem dashboard first, then fill in the fields above. Refunds cannot be issued from this system yet; refund in the Creem dashboard and mark the order manually.'
   }
 }
