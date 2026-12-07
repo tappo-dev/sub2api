@@ -137,6 +137,8 @@ func (h *PaymentHandler) GetCheckoutInfo(c *gin.Context) {
 			Currency:     p.Currency,
 			ValidityDays: p.ValidityDays, ValidityUnit: p.ValidityUnit, Features: parseFeatures(p.Features),
 			ProductName: p.ProductName,
+
+			FiveHourLimitUSD: gi.FiveHourLimitUSD, // tappo: 5 小时限额
 		})
 	}
 
@@ -192,6 +194,7 @@ type checkoutPlan struct {
 	DailyLimitUSD      *float64 `json:"daily_limit_usd"`
 	WeeklyLimitUSD     *float64 `json:"weekly_limit_usd"`
 	MonthlyLimitUSD    *float64 `json:"monthly_limit_usd"`
+	FiveHourLimitUSD   *float64 `json:"five_hour_limit_usd"` // tappo: 5 小时限额
 	ModelScopes        []string `json:"supported_model_scopes"`
 	Name               string   `json:"name"`
 	Description        string   `json:"description"`

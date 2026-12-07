@@ -22,6 +22,10 @@ type SubscriptionSummaryItem struct {
 	MonthlyUsedUSD  float64 `json:"monthly_used_usd,omitempty"`
 	MonthlyLimitUSD float64 `json:"monthly_limit_usd,omitempty"`
 	ExpiresAt       *string `json:"expires_at,omitempty"`
+
+	// tappo: 5 小时限额
+	FiveHourUsedUSD  float64 `json:"five_hour_used_usd,omitempty"`
+	FiveHourLimitUSD float64 `json:"five_hour_limit_usd,omitempty"`
 }
 
 // SubscriptionProgressInfo represents subscription with progress info
@@ -163,7 +167,11 @@ func (h *SubscriptionHandler) GetSummary(c *gin.Context) {
 			if sub.Group.MonthlyLimitUSD != nil {
 				item.MonthlyLimitUSD = *sub.Group.MonthlyLimitUSD
 			}
+			if sub.Group.FiveHourLimitUSD != nil { // tappo: 5 小时限额
+				item.FiveHourLimitUSD = *sub.Group.FiveHourLimitUSD
+			}
 		}
+		item.FiveHourUsedUSD = sub.FiveHourUsageUSD // tappo: 5 小时限额（列表已把结束的窗口清零）
 
 		// Format expiration time
 		if !sub.ExpiresAt.IsZero() {

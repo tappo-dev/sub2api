@@ -276,5 +276,8 @@ func catalogGroupFields() map[string]any {
 			"enabled": catalogBool("Enable the model allowlist; an enabled list must contain at least one model"),
 			"models":  catalogStrings("Allowed upstream model IDs or patterns containing *", 1000, 200),
 		}, "enabled", "models"),
+
+		// tappo: 5 小时限额
+		"five_hour_limit_usd": catalogNumber("Rolling five-hour subscription spending limit in USD; the window starts at the first billed request after the previous window ends; -1 means unlimited", -1),
 	}
 }

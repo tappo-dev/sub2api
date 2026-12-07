@@ -55,6 +55,7 @@ func projectSubscriptionJSON(raw json.RawMessage, readable bool) any {
 			"daily_window_start", "weekly_window_start", "monthly_window_start",
 			"daily_usage_usd", "weekly_usage_usd", "monthly_usage_usd",
 			"created_at", "updated_at", "revoked_at", "assigned_by", "assigned_at", "notes")
+		keys = append(keys, "five_hour_window_start", "five_hour_usage_usd") // tappo: 5 小时窗口
 	}
 	for _, key := range keys {
 		if value, exists := fields[key]; exists {

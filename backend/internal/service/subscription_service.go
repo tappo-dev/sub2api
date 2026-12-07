@@ -393,6 +393,8 @@ func renewedSubscriptionTerm(existingSub *UserSubscription, notes string, starts
 	renewed.DailyUsageUSD = 0
 	renewed.WeeklyUsageUSD = 0
 	renewed.MonthlyUsageUSD = 0
+	renewed.FiveHourWindowStart = nil // tappo: 新周期同时清空 5 小时窗口
+	renewed.FiveHourUsageUSD = 0
 	renewed.Notes = appendSubscriptionNotes(existingSub.Notes, notes)
 	return &renewed
 }
@@ -848,6 +850,7 @@ func normalizeExpiredWindowsAt(subs []UserSubscription, now time.Time) {
 			sub.MonthlyWindowStart = nil
 			sub.MonthlyUsageUSD = 0
 		}
+		tappoNormalizeExpiredFiveHourWindow(sub, now) // tappo: 5 小时窗口结束后清零展示数据
 	}
 }
 
@@ -996,7 +999,7 @@ func (s *SubscriptionService) CheckUsageLimits(ctx context.Context, sub *UserSub
 	if !sub.CheckMonthlyLimit(group, additionalCost) {
 		return ErrMonthlyLimitExceeded
 	}
-	return nil
+	return sub.tappoCheckFiveHourLimit(group, additionalCost, time.Now()) // tappo: 5 小时限额
 }
 
 // ValidateAndCheckLimits 合并验证+限额检查（中间件热路径专用）
@@ -1042,6 +1045,10 @@ func (s *SubscriptionService) ValidateAndCheckLimits(sub *UserSubscription, grou
 	}
 	if !sub.CheckMonthlyLimit(group, 0) {
 		return needsMaintenance, ErrMonthlyLimitExceeded
+	}
+	// tappo: 5 小时限额。窗口由用量累加 SQL 开启和滚动，已结束的窗口按 0 计，无需窗口维护。
+	if err := sub.tappoCheckFiveHourLimit(group, 0, now); err != nil {
+		return needsMaintenance, err
 	}
 
 	return needsMaintenance, nil
@@ -1103,6 +1110,7 @@ type SubscriptionProgress struct {
 	Daily         *UsageWindowProgress `json:"daily,omitempty"`
 	Weekly        *UsageWindowProgress `json:"weekly,omitempty"`
 	Monthly       *UsageWindowProgress `json:"monthly,omitempty"`
+	FiveHour      *UsageWindowProgress `json:"five_hour,omitempty"` // tappo: 5 小时限额
 }
 
 // UsageWindowProgress 使用窗口进度
@@ -1223,6 +1231,8 @@ func (s *SubscriptionService) calculateProgress(sub *UserSubscription, group *Gr
 			progress.Monthly.ResetsInSeconds = 0
 		}
 	}
+
+	progress.FiveHour = tappoFiveHourProgress(sub, group, time.Now()) // tappo: 5 小时进度
 
 	return progress
 }

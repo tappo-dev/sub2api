@@ -72,6 +72,35 @@
 
               <!-- Progress bars for limited subscriptions -->
               <template v-else>
+                <!-- tappo: 5 小时用量 -->
+                <div v-if="subscription.group?.five_hour_limit_usd" class="flex items-center gap-2">
+                  <span class="w-8 flex-shrink-0 text-[10px] text-gray-500">{{
+                    t('tappo.fiveHour.short')
+                  }}</span>
+                  <div class="h-1.5 min-w-0 flex-1 rounded-full bg-gray-200 dark:bg-dark-600">
+                    <div
+                      class="h-1.5 rounded-full transition-all"
+                      :class="
+                        getProgressBarClass(
+                          getFiveHourUsage(subscription),
+                          subscription.group?.five_hour_limit_usd
+                        )
+                      "
+                      :style="{
+                        width: getProgressWidth(
+                          getFiveHourUsage(subscription),
+                          subscription.group?.five_hour_limit_usd
+                        )
+                      }"
+                    ></div>
+                  </div>
+                  <span class="w-24 flex-shrink-0 text-right text-[10px] text-gray-500">
+                    {{
+                      formatUsage(getFiveHourUsage(subscription), subscription.group?.five_hour_limit_usd)
+                    }}
+                  </span>
+                </div>
+
                 <div v-if="subscription.group?.daily_limit_usd" class="flex items-center gap-2">
                   <span class="w-8 flex-shrink-0 text-[10px] text-gray-500">{{
                     t('subscriptionProgress.daily')
@@ -185,6 +214,7 @@ import { useSubscriptionStore } from '@/stores'
 import { FeatureFlags, isFeatureFlagEnabled } from '@/utils/featureFlags'
 import type { UserSubscription } from '@/types'
 import { getExpirationDateRelation } from '@/utils/subscriptionQuota'
+import { getFiveHourUsage } from '@/utils/tappoFiveHour' // tappo: 5 小时窗口
 
 const { t } = useI18n()
 
@@ -219,6 +249,9 @@ function getMaxUsagePercentage(sub: UserSubscription): number {
   if (sub.group?.monthly_limit_usd) {
     percentages.push(((sub.monthly_usage_usd || 0) / sub.group.monthly_limit_usd) * 100)
   }
+  if (sub.group?.five_hour_limit_usd) { // tappo: 5 小时限额
+    percentages.push((getFiveHourUsage(sub) / sub.group.five_hour_limit_usd) * 100)
+  }
   return percentages.length > 0 ? Math.max(...percentages) : 0
 }
 
@@ -226,7 +259,8 @@ function isUnlimited(sub: UserSubscription): boolean {
   return (
     !sub.group?.daily_limit_usd &&
     !sub.group?.weekly_limit_usd &&
-    !sub.group?.monthly_limit_usd
+    !sub.group?.monthly_limit_usd &&
+    !sub.group?.five_hour_limit_usd // tappo: 5 小时限额
   )
 }
 

@@ -69,6 +69,15 @@ func (UserSubscription) Fields() []ent.Field {
 			SchemaType(map[string]string{dialect.Postgres: "decimal(20,10)"}).
 			Default(0),
 
+		// tappo: 5 小时滚动窗口（迁移 tappo_001）。窗口从过期后的首次计费开始，由用量累加 SQL 维护。
+		field.Time("five_hour_window_start").
+			Optional().
+			Nillable().
+			SchemaType(map[string]string{dialect.Postgres: "timestamptz"}),
+		field.Float("five_hour_usage_usd").
+			SchemaType(map[string]string{dialect.Postgres: "decimal(20,10)"}).
+			Default(0),
+
 		field.Int64("assigned_by").
 			Optional().
 			Nillable(),

@@ -2076,6 +2076,7 @@ func (h *GatewayHandler) usageUnrestricted(c *gin.Context, ctx context.Context, 
 				"weekly_window_start": subscription.WeeklyWindowStart,
 				"expires_at":          subscription.ExpiresAt,
 			}
+			tappoAddFiveHourUsage(resp, apiKey.Group, subscription) // tappo: 5 小时限额
 		}
 
 		if usageData != nil {
@@ -2146,6 +2147,14 @@ func (h *GatewayHandler) calculateSubscriptionRemaining(group *service.Group, su
 	// 检查月限额
 	if group.HasMonthlyLimit() {
 		remaining := *group.MonthlyLimitUSD - sub.MonthlyUsageUSD
+		if remaining <= 0 {
+			return 0
+		}
+		remainingValues = append(remainingValues, remaining)
+	}
+
+	// tappo: 5 小时限额
+	if remaining, ok := tappoFiveHourRemaining(group, sub); ok {
 		if remaining <= 0 {
 			return 0
 		}
@@ -2801,6 +2810,10 @@ func billingErrorDetails(err error) (status int, code, message string, retryAfte
 		msg := pkgerrors.Message(err)
 		retrySeconds := 60 - int(time.Now().Unix()%60)
 		return http.StatusTooManyRequests, "rate_limit_exceeded", msg, retrySeconds
+	}
+	// tappo: 订阅 5 小时限额与 RPM 一样映射 429 + Retry-After（窗口结束时间）
+	if errors.Is(err, service.ErrFiveHourLimitExceeded) {
+		return http.StatusTooManyRequests, "rate_limit_exceeded", pkgerrors.Message(err), extractQuotaResetSeconds(err)
 	}
 	if errors.Is(err, service.ErrUserPlatformDailyQuotaExhausted) ||
 		errors.Is(err, service.ErrUserPlatformWeeklyQuotaExhausted) ||

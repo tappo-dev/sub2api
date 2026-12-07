@@ -135,6 +135,7 @@ export interface SubscriptionPlan {
   daily_limit_usd?: number | null
   weekly_limit_usd?: number | null
   monthly_limit_usd?: number | null
+  five_hour_limit_usd?: number | null // tappo: 5 小时限额
   supported_model_scopes?: string[]
   name: string
   description: string

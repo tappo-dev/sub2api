@@ -220,7 +220,7 @@ func incrementUsageBillingSubscription(ctx context.Context, tx *sql.Tx, subscrip
 		SET
 			daily_usage_usd = us.daily_usage_usd + $1,
 			weekly_usage_usd = us.weekly_usage_usd + $1,
-			monthly_usage_usd = us.monthly_usage_usd + $1,
+			monthly_usage_usd = us.monthly_usage_usd + $1,` + tappoFiveHourUsageSetSQL + ` -- tappo: 5 小时窗口用量
 			updated_at = NOW()
 		FROM groups g
 		WHERE us.id = $2

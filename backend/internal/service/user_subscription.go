@@ -25,6 +25,10 @@ type UserSubscription struct {
 	WeeklyUsageUSD  float64
 	MonthlyUsageUSD float64
 
+	// tappo: 5 小时滚动窗口，见 tappo_subscription_five_hour.go
+	FiveHourWindowStart *time.Time
+	FiveHourUsageUSD    float64
+
 	AssignedBy *int64
 	AssignedAt time.Time
 	Notes      string

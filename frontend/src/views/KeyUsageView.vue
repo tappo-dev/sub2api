@@ -637,6 +637,17 @@ const ringItems = computed<RingItem[]>(() => {
   } else {
     if (data.subscription) {
       const sub = data.subscription
+      // tappo: 订阅 5 小时限额（five_hour_resets_at 为空表示窗口未开始）
+      if (sub.five_hour_limit_usd != null && sub.five_hour_limit_usd > 0) {
+        const used = sub.five_hour_usage_usd ?? 0
+        items.push({
+          title: t('keyUsage.limit5h'),
+          pct: Math.min(Math.round((used / sub.five_hour_limit_usd) * 100), 100),
+          amount: `${usd(used)} / ${usd(sub.five_hour_limit_usd)}`,
+          iconType: 'clock',
+          resetAt: sub.five_hour_resets_at ?? undefined,
+        })
+      }
       const limits = [
         { label: t('keyUsage.limitDaily'), usage: sub.daily_usage_usd, limit: sub.daily_limit_usd },
         { label: t('keyUsage.limitWeekly'), usage: sub.weekly_usage_usd, limit: sub.weekly_limit_usd },
@@ -737,6 +748,13 @@ const detailRows = computed<DetailRow[]>(() => {
 
     if (data.subscription) {
       const sub = data.subscription
+      if (sub.five_hour_limit_usd > 0) { // tappo: 5 小时限额
+        const pct = ((sub.five_hour_usage_usd ?? 0) / sub.five_hour_limit_usd) * 100
+        rows.push({
+          iconBg: 'bg-amber-500/10', iconColor: 'text-amber-500', iconSvg: ICON_DOLLAR,
+          label: `${t('keyUsage.usedQuota')} (5h)`, value: `${usd(sub.five_hour_usage_usd ?? 0)} / ${usd(sub.five_hour_limit_usd)}`, valueClass: getUsageColor(pct),
+        })
+      }
       if (sub.daily_limit_usd > 0) {
         const pct = (sub.daily_usage_usd / sub.daily_limit_usd) * 100
         rows.push({

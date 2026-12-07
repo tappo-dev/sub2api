@@ -312,6 +312,8 @@ type AdminSubscriptionPlanResult struct {
 	SortOrder       int       `json:"sort_order"`
 	CreatedAt       time.Time `json:"created_at,omitempty"`
 	UpdatedAt       time.Time `json:"updated_at,omitempty"`
+
+	FiveHourLimitUSD *float64 `json:"five_hour_limit_usd,omitempty"` // tappo: 5 小时限额
 }
 
 func adminSubscriptionPlansForResponse(plans []*dbent.SubscriptionPlan, groupInfo map[int64]service.PlanGroupInfo) []AdminSubscriptionPlanResult {
@@ -344,6 +346,8 @@ func adminSubscriptionPlansForResponse(plans []*dbent.SubscriptionPlan, groupInf
 			SortOrder:       p.SortOrder,
 			CreatedAt:       p.CreatedAt,
 			UpdatedAt:       p.UpdatedAt,
+
+			FiveHourLimitUSD: gi.FiveHourLimitUSD, // tappo: 5 小时限额
 		})
 	}
 	return result

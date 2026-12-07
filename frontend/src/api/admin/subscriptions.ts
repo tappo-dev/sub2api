@@ -22,6 +22,7 @@ export interface SubscriptionBulkActionRequest {
   daily?: boolean
   weekly?: boolean
   monthly?: boolean
+  five_hour?: boolean // tappo: 5 小时窗口
 }
 
 export interface SubscriptionBulkActionResult {
@@ -178,7 +179,7 @@ export async function restore(id: number): Promise<UserSubscription> {
  */
 export async function resetQuota(
   id: number,
-  options: { daily: boolean; weekly: boolean; monthly: boolean }
+  options: { daily: boolean; weekly: boolean; monthly: boolean; five_hour?: boolean } // tappo: 5 小时窗口
 ): Promise<UserSubscription> {
   const { data } = await apiClient.post<UserSubscription>(
     `/admin/subscriptions/${id}/reset-quota`,

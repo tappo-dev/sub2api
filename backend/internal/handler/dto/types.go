@@ -107,6 +107,7 @@ type Group struct {
 	DailyLimitUSD             *float64 `json:"daily_limit_usd"`
 	WeeklyLimitUSD            *float64 `json:"weekly_limit_usd"`
 	MonthlyLimitUSD           *float64 `json:"monthly_limit_usd"`
+	FiveHourLimitUSD          *float64 `json:"five_hour_limit_usd"` // tappo: 5 小时限额
 	LongContextPricingEnabled bool     `json:"long_context_pricing_enabled"`
 
 	// 图片生成计费配置（仅 antigravity 平台使用）
@@ -781,6 +782,10 @@ type UserSubscription struct {
 	DailyUsageUSD   float64 `json:"daily_usage_usd"`
 	WeeklyUsageUSD  float64 `json:"weekly_usage_usd"`
 	MonthlyUsageUSD float64 `json:"monthly_usage_usd"`
+
+	// tappo: 5 小时窗口（窗口已结束时列表接口返回 null / 0）
+	FiveHourWindowStart *time.Time `json:"five_hour_window_start"`
+	FiveHourUsageUSD    float64    `json:"five_hour_usage_usd"`
 
 	CreatedAt time.Time  `json:"created_at"`
 	UpdatedAt time.Time  `json:"updated_at"`

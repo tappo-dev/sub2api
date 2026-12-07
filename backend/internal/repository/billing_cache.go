@@ -56,6 +56,10 @@ const (
 	subFieldWeeklyUsage  = "weekly_usage"
 	subFieldMonthlyUsage = "monthly_usage"
 	subFieldVersion      = "version"
+
+	// tappo: 5 小时窗口用量与起点（unix 秒，0 表示窗口未开始），由 updateSubUsageScript 原子维护
+	subFieldFiveHourUsage       = "five_hour_usage"
+	subFieldFiveHourWindowStart = "five_hour_window_start"
 )
 
 // billingRateLimitKey generates the Redis key for API key rate limit cache.
@@ -93,6 +97,14 @@ var (
 		redis.call('HINCRBYFLOAT', KEYS[1], 'daily_usage', cost)
 		redis.call('HINCRBYFLOAT', KEYS[1], 'weekly_usage', cost)
 		redis.call('HINCRBYFLOAT', KEYS[1], 'monthly_usage', cost)
+		-- tappo: 5 小时窗口未开始或已结束时以本次计费为起点重新开窗，否则累加。ARGV[3]=now_unix, ARGV[4]=窗口秒数
+		local now = tonumber(ARGV[3])
+		local fiveHourStart = tonumber(redis.call('HGET', KEYS[1], 'five_hour_window_start') or 0) or 0
+		if fiveHourStart <= 0 or (now - fiveHourStart) >= tonumber(ARGV[4]) then
+			redis.call('HSET', KEYS[1], 'five_hour_usage', tostring(cost), 'five_hour_window_start', tostring(now))
+		else
+			redis.call('HINCRBYFLOAT', KEYS[1], 'five_hour_usage', cost)
+		end
 		redis.call('EXPIRE', KEYS[1], ARGV[2])
 		return 1
 	`)
@@ -216,6 +228,8 @@ func (c *billingCache) parseSubscriptionCache(data map[string]string) (*service.
 		result.Version, _ = strconv.ParseInt(versionStr, 10, 64)
 	}
 
+	tappoParseFiveHourSubscriptionCache(data, result) // tappo: 5 小时窗口
+
 	return result, nil
 }
 
@@ -234,6 +248,7 @@ func (c *billingCache) SetSubscriptionCache(ctx context.Context, userID, groupID
 		subFieldMonthlyUsage: data.MonthlyUsage,
 		subFieldVersion:      data.Version,
 	}
+	tappoSetFiveHourSubscriptionCacheFields(fields, data) // tappo: 5 小时窗口
 
 	pipe := c.rdb.Pipeline()
 	pipe.HSet(ctx, key, fields)
@@ -244,7 +259,8 @@ func (c *billingCache) SetSubscriptionCache(ctx context.Context, userID, groupID
 
 func (c *billingCache) UpdateSubscriptionUsage(ctx context.Context, userID, groupID int64, cost float64) error {
 	key := billingSubKey(userID, groupID)
-	_, err := updateSubUsageScript.Run(ctx, c.rdb, []string{key}, cost, int(jitteredTTL().Seconds())).Result()
+	_, err := updateSubUsageScript.Run(ctx, c.rdb, []string{key}, cost, int(jitteredTTL().Seconds()),
+		time.Now().Unix(), int64(service.TappoFiveHourWindow/time.Second)).Result() // tappo: 5 小时窗口参数
 	if err != nil && !errors.Is(err, redis.Nil) {
 		log.Printf("Warning: update subscription usage cache failed for user %d group %d: %v", userID, groupID, err)
 		return err

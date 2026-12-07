@@ -47,6 +47,10 @@ type subscriptionCacheData struct {
 	WeeklyUsage  float64
 	MonthlyUsage float64
 	Version      int64
+
+	// tappo: 5 小时窗口用量与起点；起点为 nil 表示窗口未开始
+	FiveHourUsage       float64
+	FiveHourWindowStart *time.Time
 }
 
 // 缓存写入任务类型
@@ -449,6 +453,9 @@ func (s *BillingCacheService) convertFromPortsData(data *SubscriptionCacheData) 
 		WeeklyUsage:  data.WeeklyUsage,
 		MonthlyUsage: data.MonthlyUsage,
 		Version:      data.Version,
+		// tappo: 5 小时窗口
+		FiveHourUsage:       data.FiveHourUsage,
+		FiveHourWindowStart: data.FiveHourWindowStart,
 	}
 }
 
@@ -460,6 +467,9 @@ func (s *BillingCacheService) convertToPortsData(data *subscriptionCacheData) *S
 		WeeklyUsage:  data.WeeklyUsage,
 		MonthlyUsage: data.MonthlyUsage,
 		Version:      data.Version,
+		// tappo: 5 小时窗口
+		FiveHourUsage:       data.FiveHourUsage,
+		FiveHourWindowStart: data.FiveHourWindowStart,
 	}
 }
 
@@ -477,6 +487,9 @@ func (s *BillingCacheService) getSubscriptionFromDB(ctx context.Context, userID,
 		WeeklyUsage:  sub.WeeklyUsageUSD,
 		MonthlyUsage: sub.MonthlyUsageUSD,
 		Version:      sub.UpdatedAt.Unix(),
+		// tappo: 5 小时窗口
+		FiveHourUsage:       sub.FiveHourUsageUSD,
+		FiveHourWindowStart: sub.FiveHourWindowStart,
 	}, nil
 }
 
@@ -819,7 +832,7 @@ func (s *BillingCacheService) ReserveFixedCharge(ctx context.Context, user *User
 		return nil, err
 	}
 	var subscriptionPending, apiKeyPending float64
-	if subscriptionBill && (group.HasDailyLimit() || group.HasWeeklyLimit() || group.HasMonthlyLimit()) {
+	if subscriptionBill && (group.HasDailyLimit() || group.HasWeeklyLimit() || group.HasMonthlyLimit() || group.HasFiveHourLimit()) { // tappo: 含 5 小时限额
 		res, subscriptionPending = s.reserveInflightScope(ctx, res, user.ID, inflightSubscriptionScope(subscription.ID), amount)
 	}
 	if apiKey != nil && (apiKey.Quota > 0 || apiKey.HasRateLimits()) {
@@ -857,7 +870,7 @@ func (s *BillingCacheService) checkFixedChargeSubscription(ctx context.Context, 
 	if group.HasMonthlyLimit() && subData.MonthlyUsage+pending > *group.MonthlyLimitUSD {
 		return ErrMonthlyLimitExceeded
 	}
-	return nil
+	return subData.tappoCheckFiveHourCovers(group, pending, time.Now()) // tappo: 5 小时限额
 }
 
 // checkFixedChargeAPIKey 按库中 Key 用量校验总额度与限速窗口覆盖 pending；未接入仓储时使用请求上下文与限速缓存中的用量。
@@ -1080,7 +1093,7 @@ func (s *BillingCacheService) checkSubscriptionEligibility(ctx context.Context, 
 		return ErrMonthlyLimitExceeded
 	}
 
-	return nil
+	return subData.tappoCheckFiveHourExhausted(group, time.Now()) // tappo: 5 小时限额
 }
 
 type billingCircuitBreakerState int

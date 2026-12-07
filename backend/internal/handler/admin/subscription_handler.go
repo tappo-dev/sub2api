@@ -240,6 +240,8 @@ type ResetSubscriptionQuotaRequest struct {
 	Daily   bool `json:"daily"`
 	Weekly  bool `json:"weekly"`
 	Monthly bool `json:"monthly"`
+
+	FiveHour bool `json:"five_hour"` // tappo: 5 小时窗口
 }
 
 // ResetQuota resets daily, weekly, and/or monthly usage for a subscription.
@@ -255,11 +257,11 @@ func (h *SubscriptionHandler) ResetQuota(c *gin.Context) {
 		response.BadRequest(c, "Invalid request: "+err.Error())
 		return
 	}
-	if !req.Daily && !req.Weekly && !req.Monthly {
-		response.BadRequest(c, "At least one of 'daily', 'weekly', or 'monthly' must be true")
+	if !req.Daily && !req.Weekly && !req.Monthly && !req.FiveHour { // tappo: 含 5 小时窗口
+		response.BadRequest(c, "At least one of 'five_hour', 'daily', 'weekly', or 'monthly' must be true")
 		return
 	}
-	sub, err := h.subscriptionService.AdminResetQuota(c.Request.Context(), subscriptionID, req.Daily, req.Weekly, req.Monthly)
+	sub, err := h.subscriptionService.TappoAdminResetQuota(c.Request.Context(), subscriptionID, req.FiveHour, req.Daily, req.Weekly, req.Monthly) // tappo: 支持重置 5 小时窗口
 	if err != nil {
 		response.ErrorFrom(c, err)
 		return

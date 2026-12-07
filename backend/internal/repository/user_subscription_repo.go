@@ -38,6 +38,8 @@ func (r *userSubscriptionRepository) Create(ctx context.Context, sub *service.Us
 		SetDailyUsageUsd(sub.DailyUsageUSD).
 		SetWeeklyUsageUsd(sub.WeeklyUsageUSD).
 		SetMonthlyUsageUsd(sub.MonthlyUsageUSD).
+		SetNillableFiveHourWindowStart(sub.FiveHourWindowStart). // tappo: 5 小时窗口
+		SetFiveHourUsageUsd(sub.FiveHourUsageUSD).
 		SetNillableAssignedBy(sub.AssignedBy)
 
 	if sub.StartsAt.IsZero() {
@@ -152,6 +154,13 @@ func (r *userSubscriptionRepository) Update(ctx context.Context, sub *service.Us
 		SetNillableAssignedBy(sub.AssignedBy).
 		SetAssignedAt(sub.AssignedAt).
 		SetNotes(sub.Notes)
+	// tappo: 5 小时窗口；起点为 nil 时清空（续费开启新周期）
+	if sub.FiveHourWindowStart != nil {
+		builder.SetFiveHourWindowStart(*sub.FiveHourWindowStart)
+	} else {
+		builder.ClearFiveHourWindowStart()
+	}
+	builder.SetFiveHourUsageUsd(sub.FiveHourUsageUSD)
 
 	updated, err := builder.Save(ctx)
 	if err == nil {
@@ -474,7 +483,7 @@ func (r *userSubscriptionRepository) IncrementUsage(ctx context.Context, id int6
 		SET
 			daily_usage_usd = us.daily_usage_usd + $1,
 			weekly_usage_usd = us.weekly_usage_usd + $1,
-			monthly_usage_usd = us.monthly_usage_usd + $1,
+			monthly_usage_usd = us.monthly_usage_usd + $1,` + tappoFiveHourUsageSetSQL + ` -- tappo: 5 小时窗口用量
 			updated_at = NOW()
 		FROM groups g
 		WHERE us.id = $2
@@ -659,6 +668,10 @@ func userSubscriptionEntityToServiceWithStatusMapping(m *dbent.UserSubscription,
 		CreatedAt:          m.CreatedAt,
 		UpdatedAt:          m.UpdatedAt,
 		DeletedAt:          m.DeletedAt,
+
+		// tappo: 5 小时窗口
+		FiveHourWindowStart: m.FiveHourWindowStart,
+		FiveHourUsageUSD:    m.FiveHourUsageUsd,
 	}
 	if m.Edges.User != nil {
 		out.User = userEntityToService(m.Edges.User)
