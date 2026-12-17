@@ -122,6 +122,7 @@ tests
 CLAUDE.md
 .claude
 scripts
+!/.agents/skills/sync-sub2api-upstream/scripts/
 !backend/scripts/
 !backend/scripts/resolve-version.sh
 .code-review-state

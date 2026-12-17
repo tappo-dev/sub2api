@@ -1,0 +1,4 @@
+interface:
+  display_name: "同步 Sub2API 上游"
+  short_description: "拉取并合并 Sub2API 上游更新，保留并验证 tappo 二开功能"
+  default_prompt: "使用 $sync-sub2api-upstream 同步上游 main 到 tappo，处理冲突并验证二开功能，只在本地提交。"
